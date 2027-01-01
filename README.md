@@ -32,7 +32,9 @@ Developed by [@MeqdadDev](https://www.github.com/MeqdadDev)
 pip install detectors-world
 ```
 
-Requires Python 3.10 or newer on Windows, Linux, or macOS (Apple Silicon).
+With uv, use `uv add detectors-world`. For Poetry, PDM, Pipenv, pixi and conda, see [Installation](https://meqdaddev.github.io/detectors-world/getting-started/installation/).
+
+Requires Python 3.10 or newer on Windows, Linux, or macOS 15 or newer (Apple Silicon). Windows on ARM needs Python 3.11 or newer.
 Models are downloaded automatically the first time each detector is created and cached for later runs, so the first run needs an internet connection.
 
 MediaPipe prints a few `INFO` and `WARNING` lines when a model loads. These are normal and can be ignored.

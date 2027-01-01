@@ -4,7 +4,7 @@
 
 ### `pip install` picks an old version, or fails
 
-Detectors World 1.x needs Python 3.10 or newer on Windows, Linux, or macOS on Apple Silicon. Check your version:
+Detectors World 1.x needs Python 3.10 or newer on Windows, Linux, or macOS 15 or newer on Apple Silicon. Windows on ARM needs Python 3.11 or newer. Check your version:
 
 ```bash
 python --version
@@ -19,6 +19,10 @@ You have version 0.0.2, which doesn't work with current MediaPipe. Upgrade by fo
 ### `libGLESv2.so.2: cannot open shared object file`
 
 Your Linux system is missing OpenGL libraries, which is common on servers and in Docker. [Install them](../getting-started/installation.md#linux-servers-and-docker).
+
+### `OSError: [WinError 4551]` on Windows 11
+
+Smart App Control blocked MediaPipe's library, because the file isn't signed. This is a [known MediaPipe issue](https://github.com/google-ai-edge/mediapipe/issues/6390), and Detectors World can't work around it. Check that issue for news before changing any security settings.
 
 ### `import cv2` fails, or OpenCV behaves strangely
 
@@ -76,6 +80,15 @@ Click the video window first, so that it has focus. `cv.waitKey()` only reads ke
 ### Left and right hands are swapped
 
 The frame is probably mirrored. See [Left and right](../detectors/hand.md#left-and-right).
+
+### `Layout of the output array img is incompatible with cv::Mat`
+
+OpenCV can't draw on a frame that was flipped or reordered with slicing, such as `frame[:, ::-1]` or `rgb[..., ::-1]`. Use the OpenCV functions instead:
+
+```python
+frame = cv.flip(frame, 1)
+frame = cv.cvtColor(rgb, cv.COLOR_RGB2BGR)
+```
 
 ### `RuntimeError: Call detect(frame) before locate(frame)`
 
