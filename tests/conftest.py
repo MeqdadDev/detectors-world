@@ -1,3 +1,5 @@
+import http.client
+import os
 import urllib.request
 from pathlib import Path
 
@@ -20,11 +22,17 @@ def image():
         url = IMAGES[name]
         path = IMAGE_DIR / url.rsplit("/", 1)[-1]
         if not path.is_file():
-            IMAGE_DIR.mkdir(exist_ok=True)
             try:
-                urllib.request.urlretrieve(url, path)
-            except OSError as err:
-                pytest.skip(f"could not download sample image {url}: {err}")
+                with urllib.request.urlopen(url, timeout=60) as response:
+                    data = response.read()
+            except (OSError, http.client.HTTPException) as err:
+                message = f"could not download sample image {url}: {err}"
+                # Skipping in CI would let it pass without testing detection. GitHub Actions sets CI.
+                if os.environ.get("CI"):
+                    pytest.fail(message, pytrace=False)
+                pytest.skip(message)
+            IMAGE_DIR.mkdir(exist_ok=True)
+            path.write_bytes(data)
         frame = cv.imread(str(path))
         assert frame is not None
         return frame

@@ -21,7 +21,7 @@ On Linux and macOS, activate the environment with `source .venv/bin/activate`.
 pytest
 ```
 
-The tests download the models and a few sample images the first time they run.
+The tests download the models and a few sample images the first time they run. If a sample image can't be downloaded, the tests that need it are skipped on your computer, but fail in CI.
 
 ## Work on the documentation
 

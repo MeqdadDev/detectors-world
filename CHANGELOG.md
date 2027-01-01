@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+The package itself works as before.
+
+### Added
+- Installation steps for uv, Poetry, PDM, Pipenv, pixi and conda environments.
+- Troubleshooting help for Smart App Control on Windows 11, and for drawing on frames flipped with slicing.
+- The automated tests now run every week, on Linux and Windows for ARM, on more Python versions on Windows and macOS, and with the oldest allowed versions of MediaPipe, OpenCV and NumPy.
+
+### Changed
+- The documentation now states the real system limits: macOS 15 or newer, because MediaPipe's current releases are built for it, and Python 3.11 or newer for Windows on ARM, because NumPy has no build for Python 3.10 there.
+
+### Fixed
+- The automated tests fail when a sample image can't be downloaded. They used to skip, so they could pass without testing detection.
+
 ## [1.0.1] - 2026-10-30
 
 ### Added

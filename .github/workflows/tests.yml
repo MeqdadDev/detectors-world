@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_call:
+  workflow_dispatch:
+  # New MediaPipe and OpenCV releases reach users without any change here.
+  schedule:
+    - cron: "41 6 * * 1"
 
 jobs:
   test:
@@ -13,17 +17,24 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        dependencies: [newest]
         include:
-          - os: windows-latest
-            python: "3.13"
-          - os: macos-latest
-            python: "3.13"
+          # The lowest versions pyproject.toml allows.
+          - { os: ubuntu-latest, python: "3.10", dependencies: oldest }
+          - { os: windows-latest, python: "3.10", dependencies: newest }
+          - { os: windows-latest, python: "3.13", dependencies: newest }
+          - { os: windows-latest, python: "3.14", dependencies: newest }
+          - { os: macos-latest, python: "3.10", dependencies: newest }
+          - { os: macos-latest, python: "3.13", dependencies: newest }
+          - { os: macos-latest, python: "3.14", dependencies: newest }
+          - { os: ubuntu-24.04-arm, python: "3.13", dependencies: newest }
+          - { os: windows-11-arm, python: "3.13", dependencies: newest }
     runs-on: ${{ matrix.os }}
     env:
       DETECTORS_WORLD_CACHE: ${{ github.workspace }}/.models
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
           cache: pip
@@ -31,21 +42,31 @@ jobs:
       - name: Install OpenGL libraries for OpenCV and MediaPipe
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libgles2
-      - uses: actions/cache@v4
+      # The weekly run downloads everything again, to check that Google still serves the models.
+      - uses: actions/cache@v6
+        if: github.event_name != 'schedule'
         with:
           path: |
             .models
             tests/.cache
           key: models-${{ hashFiles('src/detectors_world/_models.py', 'tests/conftest.py') }}
           restore-keys: models-
-      - run: python -m pip install -e ".[test]"
+      - name: Install with the newest dependencies
+        if: matrix.dependencies == 'newest'
+        run: python -m pip install -e ".[test]"
+      - name: Install with the oldest dependencies
+        if: matrix.dependencies == 'oldest'
+        run: |
+          python -m pip install uv
+          python -m uv pip install --system --resolution lowest-direct -e ".[test]"
+      - run: python -m pip list
       - run: python -m pytest -v
 
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: python -m pip install build twine
