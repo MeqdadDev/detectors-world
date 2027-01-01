@@ -23,7 +23,8 @@ its own.
 
 ### 1.0.2: maintenance
 
-**Status:** prepared, not released yet. No change to how the package behaves.
+**Status:** released 1 January 2027. No change to how the package behaves. CI now passes on Linux, Windows
+and macOS, including Linux ARM64 and Windows ARM64.
 
 | Change | Why | Size | Checked |
 |---|---|---|---|
